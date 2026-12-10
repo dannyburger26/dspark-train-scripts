@@ -16,6 +16,8 @@ DSpark 投机解码（speculative decoding）**训练**脚本集：用于在 Asc
 ```
 scripts/
 ├── lib/env.sh              # 训练脚本通用：强制加载 env/*.env（覆盖残留环境变量）
+├── vllm/                   # 训练前置：教师服务（起 vLLM，输出 hidden states）
+│   └── launch_teacher.sh   #   单机 DP16 + EP16，HS_PATH 每次启动自动换新
 ├── install/                # 装训练代码（对齐某个 commit）
 │   ├── install_trpo.sh     #   → 官方 dspark-trpo（含 gold_tree）
 │   ├── install_gto.sh      #   → fork feat/gto-magetree（GTO 改造）
@@ -48,16 +50,23 @@ cp env/train-data3.env.example env/train-data3.env
 # 然后按实际容器填 env/train-data3.env 里的真实 IP 与路径
 ```
 
-### 1. 装训练代码（对齐 commit）
+### 1. 起 vLLM 教师服务（两个 vLLM 容器各跑一次）
+
+```bash
+# 在 VLLM_NODE0_IP 容器里
+bash scripts/vllm/launch_teacher.sh
+# 在 VLLM_NODE1_IP 容器里
+bash scripts/vllm/launch_teacher.sh
+```
+
+两个服务都是单机 16 卡 DP16、互不通信，训练侧轮询 `VLLM_NODE0_IP:8000` / `VLLM_NODE1_IP:8000` 负载均衡。
+`HS_PATH` 每次启动自动换新（时间戳），无需手动改。
+
+### 2. 装训练代码（对齐 commit）
 
 ```bash
 bash scripts/install/install_depthcal.sh
 ```
-
-### 2. 起 vLLM 教师服务（另一个容器上）
-
-训练需要远程 vLLM serve TeleChat4-29B（两个 endpoint，`env` 里的 `VLLM_NODE0_IP` / `VLLM_NODE1_IP`），
-需带 `--target-layer-ids 1 10 19 28 37 --trust-remote-code`。
 
 ### 3. 两节点各跑一次训练
 
@@ -80,6 +89,7 @@ bash scripts/exp/ce_fkl_depthcal.sh 1   # 训练 worker（TRAIN_NODE1_IP）
 | `VLLM_NODE0_IP` / `VLLM_NODE1_IP` / `VLLM_PORT` | vLLM 教师服务端点 |
 | `PROXY_IP` / `PROXY_PORT` | pip 联网代理（install 用） |
 | `CODE_PATH` / `GTO_CODE_PATH` | 训练代码路径（上游 / fork） |
+| `VLLM_CODE_PATH` | vLLM 侧 speculators 仓库（含 `launch_vllm.py`） |
 | `MODEL` / `DATA_PATH` / `FROM_PRETRAINED` | verifier / 训练数据 / 草稿起点 |
 | `OUTPUT_ROOT` | 输出根，各 exp 脚本在此下拼子目录 |
 
