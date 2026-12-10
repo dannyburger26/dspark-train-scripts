@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# macOS / 编辑器
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# 训练日志 / checkpoint 产物
+logs/
+*.log
+checkpoints/
+
+# 本地真实路径与环境（不要提交真实 IP / hpfs 路径）
+.env
+.env.local
+env/*.env
