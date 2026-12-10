@@ -55,7 +55,11 @@ VLLM_EXTRA_ARGS=(
 
 mkdir -p "$HS_PATH"
 
-LOG_FILE="./vllmserver_telecom_29b_dp16_ep16_${TS}.log"
+# 日志固定绝对路径（不随「跑脚本时的当前目录」漂移）+ pid 文件留档
+LOG_DIR="${OUTPUT_ROOT:?OUTPUT_ROOT 未设置}/logs_vllm"
+mkdir -p "$LOG_DIR"
+LOG_FILE="${LOG_DIR}/vllmserver_telecom_29b_dp16_ep16_${TS}.log"
+PID_FILE="${LOG_DIR}/vllm_${VLLM_PORT}.pid"
 
 unset LOCAL_RANK
 unset RANK
@@ -68,6 +72,7 @@ nohup env ASCEND_RT_VISIBLE_DEVICES="$VLLM_NPUS" python "$VLLM_CODE_PATH/scripts
     --hidden-states-path "$HS_PATH" \
     -- --port "$VLLM_PORT" "${VLLM_EXTRA_ARGS[@]}" > "$LOG_FILE" 2>&1  &
 VLLM_PID=$!
+echo "$VLLM_PID" > "$PID_FILE"
 
 cleanup() {
     echo "Stopping vLLM server..."
@@ -82,4 +87,5 @@ until curl --noproxy '*' -sf "http://127.0.0.1:${VLLM_PORT}/v1/models" > /dev/nu
     sleep 5
 done
 echo "vLLM server ready. HS_PATH=$HS_PATH"
-echo "Log: $LOG_FILE"
+echo "Log:      $LOG_FILE"
+echo "PID file: $PID_FILE  (停止: kill \$(cat $PID_FILE))"
