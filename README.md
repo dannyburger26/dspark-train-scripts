@@ -27,13 +27,15 @@ scripts/
 │   ├── ce_topk_atom_fkl.sh       #   CE + topk_atom_fkl(2.0)
 │   ├── ce_topk_atom_fkl_logq.sh  #   CE + topk_atom_fkl(2.0) log_softmax 修复版
 │   └── ce_fkl_depthcal.sh        #   CE + topk_atom_fkl(2.0) + DepthCal（当前主线）
-└── archive/                # 历史配方（已实验过，通常不再跑，保留备查）
-    ├── train_telecom_29b_dspark_domino.sh
-    ├── train_telecom_29b_dspark_gto.sh
-    ├── train_telecom_29b_dspark_trpo.sh
-    ├── train_telecom_29b_dspark_trpo_official.sh
-    ├── train_side_trpo_telecom29b.sh
-    └── train_trpo_gold_tree.sh
+├── archive/                # 历史配方（已实验过，通常不再跑，保留备查）
+│   ├── train_telecom_29b_dspark_domino.sh
+│   ├── train_telecom_29b_dspark_gto.sh
+│   ├── train_telecom_29b_dspark_trpo.sh
+│   ├── train_telecom_29b_dspark_trpo_official.sh
+│   ├── train_side_trpo_telecom29b.sh
+│   └── train_trpo_gold_tree.sh
+└── tools/                  # 训练结果分析
+    └── plot.py             #   从训练日志画 accept_len / position_acc / loss 曲线（PNG）
 ```
 
 设计约定：`lib/` 承载 env 加载等公共逻辑，`install/` = 对齐代码，`exp/` = 正式训练配方，
@@ -94,6 +96,17 @@ bash scripts/exp/ce_fkl_depthcal.sh 1   # 训练 worker（TRAIN_NODE1_IP）
 | `OUTPUT_ROOT` | 输出根，各 exp 脚本在此下拼子目录 |
 
 各 `exp/` 脚本的 `OUTPUT_DIR` 默认 = `${OUTPUT_ROOT}/<配方名>`，仍可用 `OUTPUT_DIR=...` 覆盖。
+
+---
+
+## 画训练曲线（tools/plot.py）
+
+```bash
+python scripts/tools/plot.py --log "${OUTPUT_ROOT}/<配方>/logs/train_*_node0_*.log" --ckpt-dir "${OUTPUT_ROOT}/<配方>/checkpoints" --prefix <配方名>
+```
+
+从训练日志解析 accept_len / accept_rate / full_acc / ce_loss / fkl_loss / loss + position_0..14_acc，
+输出 PNG 到 `--out-dir`（默认 `./plots`）。`--ckpt-dir` 可选（画 val 点）；`--b15-ref` 设 b15 position_14 参考线（默认 0.565）。
 
 ---
 
