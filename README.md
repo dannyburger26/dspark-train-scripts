@@ -106,7 +106,8 @@ python scripts/tools/plot.py --log "${OUTPUT_ROOT}/<配方>/logs/train_*_node0_*
 ```
 
 从训练日志解析 accept_len / accept_rate / full_acc / ce_loss / fkl_loss / loss + position_0..14_acc，
-输出 PNG 到 `--out-dir`（默认 `./plots`）。`--ckpt-dir` 可选（画 val 点）；`--b15-ref` 设 b15 position_14 参考线（默认 0.565）。
+输出 PNG 到 `--out-dir/<时间戳>/`（默认 `./plots/<YYYYmmdd_HHMMSS>/`，多次运行不互相覆盖；`--flat` 关闭时间戳子目录）。
+`--ckpt-dir` 可选（画 val 点）；`--b15-ref` 设 b15 position_14 参考线（默认 0.565）。
 
 ---
 

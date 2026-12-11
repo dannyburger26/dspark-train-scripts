@@ -8,6 +8,7 @@ loss / confidence_* / lr, plus checkpoint val points.
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import re
 import statistics
@@ -441,7 +442,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--log", type=Path, default=DEFAULT_LOG, help="训练日志路径（必填）")
     ap.add_argument("--ckpt-dir", type=Path, default=DEFAULT_CKPT, help="checkpoint 目录（可选，画 val 点）")
-    ap.add_argument("--out-dir", type=Path, default=Path(DEFAULT_OUT))
+    ap.add_argument("--out-dir", type=Path, default=Path(DEFAULT_OUT), help="输出根目录（默认在其下按时间建子目录）")
+    ap.add_argument("--flat", action="store_true", help="不加时间戳子目录，直接输出到 --out-dir")
     ap.add_argument("--prefix", default="run")
     ap.add_argument("--title", default="DSpark training metrics")
     ap.add_argument("--bin", type=int, default=20, help="median window size")
@@ -455,7 +457,8 @@ def main() -> None:
         raise SystemExit(f"no train metrics found in {args.log}")
     rows = bin_median(records, win=args.bin)
     val_pts = load_val_points(args.ckpt_dir) if args.ckpt_dir else []
-    written = plot_all(records, rows, val_pts, args.out_dir, args.prefix, args.title, b15_ref=args.b15_ref)
+    out_dir = args.out_dir if args.flat else args.out_dir / datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    written = plot_all(records, rows, val_pts, out_dir, args.prefix, args.title, b15_ref=args.b15_ref)
     for p in written:
         print(p)
 

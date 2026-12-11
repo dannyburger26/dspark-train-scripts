@@ -11,10 +11,11 @@ venv/
 .vscode/
 *.swp
 
-# 训练日志 / checkpoint 产物
+# 训练日志 / checkpoint / 画图产物
 logs/
 *.log
 checkpoints/
+plots/
 
 # 本地真实路径与环境（不要提交真实 IP / hpfs 路径）
 .env
