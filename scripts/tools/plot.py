@@ -457,7 +457,8 @@ def main() -> None:
         raise SystemExit(f"no train metrics found in {args.log}")
     rows = bin_median(records, win=args.bin)
     val_pts = load_val_points(args.ckpt_dir) if args.ckpt_dir else []
-    out_dir = args.out_dir if args.flat else args.out_dir / datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    out_dir = args.out_dir if args.flat else args.out_dir / f"{args.prefix}_{ts}"
     written = plot_all(records, rows, val_pts, out_dir, args.prefix, args.title, b15_ref=args.b15_ref)
     for p in written:
         print(p)
